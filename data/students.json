@@ -1,0 +1,52 @@
+[
+    {
+        "id": "1",
+        "document": "Alex Chen studies Computer Science and Mathematics and enjoys robotics competitions and hackathons.",
+        "metadata": {
+            "major": "Computer Science",
+            "minor": "Mathematics",
+            "year": 3,
+            "club": "Robotics Club"
+        }
+    },
+    {
+        "id": "2",
+        "document": "Jordan Martinez studies Psychology with a Neuroscience focus and enjoys debate and public speaking events.",
+        "metadata": {
+            "major": "Psychology",
+            "minor": "Neuroscience",
+            "year": 2,
+            "club": "Debate Team"
+        }
+    },
+    {
+        "id": "3",
+        "document": "Sam Williams studies Environmental Science and Policy and is passionate about sustainability initiatives and climate advocacy.",
+        "metadata": {
+            "major": "Environmental Science",
+            "minor": "Policy Studies",
+            "year": 4,
+            "club": "Sustainability Committee"
+        }
+    },
+    {
+        "id": "4",
+        "document": "Taylor Kim studies Business Administration and has an interest in entrepreneurship and startup ventures.",
+        "metadata": {
+            "major": "Business Administration",
+            "minor": "Political Science",
+            "year": 1,
+            "club": "Entrepreneurship Society"
+        }
+    },
+    {
+        "id": "5",
+        "document": "Riley Patel studies Art History with Digital Media and loves photography exhibitions and museum curation.",
+        "metadata": {
+            "major": "Art History",
+            "minor": "Digital Media",
+            "year": 3,
+            "club": "Photography Club"
+        }
+    }
+]
