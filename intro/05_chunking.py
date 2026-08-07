@@ -1,3 +1,9 @@
+'''
+# This script demonstrates various methods for loading and chunking text from a PDF file 
+# using LangChain components. It compares manual extraction, PyPDFLoader usage, and applying 
+# a RecursiveCharacterTextSplitter to the resulting documents.
+'''
+
 from PyPDF2 import PdfReader
 from pypdf import PdfReader as pdreader
 from pathlib import Path
@@ -8,8 +14,8 @@ from langchain_community.document_loaders import PyPDFLoader
 # Initialize splitter
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=500,
-    chunk_overlap= 50,
-    length_function= len
+    chunkunk_overlap=50,
+    length_function=len
 )
 
 pdf_path = "./data/test_data.pdf"
@@ -34,54 +40,30 @@ with open(pdf_path, 'rb') as file:
             # Individually extract PDF into respective list item
             page_num.append(str(item))
             pages.append(text)
-            pdf_meta.append(
-                {
+            pdf_meta.append({
                     "Author": meta.get("/Author"),
                     "Source": Path(pdf_path).name,
                     "Page": item,
                     "Creator": meta.get("/Creator"),
                     "Producer": meta.get("/Producer")
-                }
-            )
-
+            })
             # Manually Extract item into a doc
-
-            pdf_doc.append(Document(
-                page_content= text,
-                metadata= {
+            pdf_doc.append(Document({
                     "Author": meta.get("/Author"),
                     "Source": Path(pdf_path).name,
                     "Page": item,
                     "Creator": meta.get("/Creator"),
                     "Producer": meta.get("/Producer")
-                }
-            ))
-
+            }, text))
 # Create a document from list objects
-# pdf_docs = Document(
-#      page_content= text, # pages, is a list and page_content type iexpects s a str
-#      metadata= pdf_meta   # Type mismatch, need to fix for proper type
-# )
-
+pdf_docs = Document(pages, pdf_meta)
 text_docs = text_splitter.split_text(text)
 
-# # for doc in text_docs:
-# #     print(doc)
-# #     print("*-" * 20)
-
-# # Pass list of Document  obj to splitter
+# Pass list of Document  obj to splitter
 split_pdf_doc = text_splitter.split_documents(pdf_doc)
-#TODO: Fix Error
-# split_pdf_docs = text_splitter.split_documents(pdf_docs)
 print('!*' * 20)
 print(type(split_pdf_doc))
-# print(split_pdf_doc)
-
-
-# %%%%%%%%%%%%%%%
-# ============
-# -- Directly using PDF with PyPDFLoader (recommended)
-# Load the PDF to create a list of Document Objects
+# Directly using PDF with PyPDFLoader (recommended)
 loader = PyPDFLoader(pdf_path)
 documents = loader.load()
 
@@ -93,8 +75,3 @@ print(documents[0])
 # Split documents (Preserves Metadata)
 split_docs = text_splitter.split_documents(documents)
 
-# # Results; split docs is a list of Document objects with source metadata, similar to earlier ver
-# print('!*' * 20)
-# print(f"\n\nNumber of chunks: {len(split_docs)}")
-# print('!*' * 20)
-# print(f"\n\nFirst chunk metadata: {split_docs[0].metadata}")
