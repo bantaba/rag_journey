@@ -1,0 +1,35 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+*env/
+.venv/
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+
+# IDE and editor specific files
+*~               # Emacs backup files
+# Jupyter Notebook Checkpoints and outputs
+.ipynb_checkpoints
+
+# Testing and coverage reports
+.pytest_cache/
+htmlcov/
+
+# Logs and database files
+*.log
+*.sqlite3
+db.sqlite3
+/chroma_db/  # Added exclusion for ChromaDB directories
+chroma_db/
+.vscode
+
+# Secrets and credentials (NEVER commit these)
+*.env
+.env.local

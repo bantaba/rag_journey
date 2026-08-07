@@ -1,0 +1,11 @@
+PyPDF2
+pypdf
+pdfplumber
+langchain
+langchain_openai
+langchain_chroma
+langchain-text_splitters
+chromadb
+langchain-community
+langchain-ollama
+scikit-learn
