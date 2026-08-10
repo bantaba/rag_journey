@@ -1,11 +1,11 @@
-import PyPDF2 as pdfreader
-import pdfplumber as pdfreader2
+from pypdf import PdfReader
+import pdfplumber as pdfreader
 
 pdf_path = "./data/azure_architecture.pdf"
 pdf_path2 = "./data/test_data.pdf"
 
-# Using PyPDF2
-reader1 = pdfreader.PdfReader(pdf_path)
+# Using pypdf
+reader1 = PdfReader(pdf_path)
 meta = reader1.metadata
 print(f'\n Reader1 Type: {reader1}')
 print(f'\n Total # of Pages: {len(reader1.pages)}')
@@ -19,12 +19,12 @@ for page_number, page in enumerate(reader1.pages, start=1):
 
 
 # Using pdfplumber
-with pdfreader2.open(pdf_path2) as pdf:
+with pdfreader.open(pdf_path2) as pdf:
     pages = []
     metadata = pdf.metadata
     for page in pdf.pages:
         pages.append(page.extract_text())
 
 print(f'\n\n # of Pages: {len(pages)}')
-print(metadata)    
+print(metadata.keys())    
 print(metadata.get("Author"))      

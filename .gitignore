@@ -33,3 +33,7 @@ chroma_db/
 # Secrets and credentials (NEVER commit these)
 *.env
 .env.local
+
+
+# Excluded folders
+staged

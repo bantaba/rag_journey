@@ -26,14 +26,14 @@ page_num: list[str] = []
 pdf_doc = []
 
 # Loose other metadata
-with open(pdf_path, 'rb') as file:
-    reader = PdfReader(file)
-    for item in reader.pages:
-        text += item.extract_text()
+# with open(pdf_path, 'rb') as file:
+#     reader = PdfReader(file)
+#     for item in reader.pages:
+#         text += item.extract_text()
 
 with open(pdf_path, 'rb') as file:
     reader = pdreader(file)
-    meta = pdreader(file).metadata
+    meta = reader.metadata if reader.metadata else {}
     for item, page in enumerate(reader.pages, start=1):
         text = page.extract_text()
         if text:
@@ -63,6 +63,8 @@ text_docs = text_splitter.split_text(text)
 split_pdf_doc = text_splitter.split_documents(pdf_doc)
 print('!*' * 20)
 print(type(split_pdf_doc))
+
+# -----
 # Directly using PDF with PyPDFLoader (recommended)
 loader = PyPDFLoader(pdf_path)
 documents = loader.load()
