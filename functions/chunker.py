@@ -31,7 +31,7 @@ def chunk_text(text: str) -> list[str]:
         print(f'Text is split into * {str(len(chunk))} * chunks)')
         return chunk
 
-def split_text(document: Dict[str, Any] ) -> list[Dict[str, Any]]:
+def split_text(document: Dict[str, Any] ) -> list[Document]:
     if not isinstance(document, dict):
         raise TypeError(f"Expect a Dict, but provided a {type(document)}")
 
