@@ -1,1 +1,2 @@
+\"\"\"Python package for containing core utility functions related to document loading and processing.\n\nThis directory provides helper modules that standardize data ingestion from various file formats (PDF, custom structured files) before chunking or processing.\"\"
 # __init__.py (Empty file to mark directory as a package)

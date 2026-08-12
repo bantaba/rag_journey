@@ -11,6 +11,11 @@ from pypdf import PdfReader
 from pathlib import Path
 from typing import Tuple, Dict, Any, List
 
+# TODO : Out -> list[dict] or list[Document]
+# def load_text(file_path: Path) -> List[Document]:
+#     pass
+
+
 def load_pdf(file_path: str) -> str:
     results = ''
     try:        
@@ -28,7 +33,7 @@ def extract_text_and_metadata(file_path: Path) -> Dict[str, Any]:
     """
     Extracts text and metadata from PDF
     """
-    results = {"metaddata": None, "pages": []}
+    results = {"metadata": None, "pages": []}
 
     try:
         with open(file_path, 'rb') as pdf:
@@ -39,7 +44,7 @@ def extract_text_and_metadata(file_path: Path) -> Dict[str, Any]:
                 text = page.extract_text() or ""
                 results["pages"].append({
                     "page_num": i,
-                    "text": page.extract_text(),
+                    "text": text,
                 })
     except FileNotFoundError:
         print(f'ERROR: File not found at {file_path}')
