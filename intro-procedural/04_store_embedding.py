@@ -16,7 +16,7 @@ pdf_path = "./data/test_data.pdf"
 
 test_file_path = Path(file_path)
 test_pdf_path = Path(pdf_path)
-
+base = Path(r'./staged/rules.md')
 
 model: dict[str, str] = {
     "nomic_text" : "nomic-embed-text",
