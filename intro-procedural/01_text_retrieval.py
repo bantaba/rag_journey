@@ -1,53 +1,30 @@
 import json
 
-file_path = './data/students.json'
+# Configuration
+FILE_PATH = './data/students.json'
 
-
-# Using this will import as str
-with open(file_path, 'r') as file:
-    content = file.read()
-
-# Opening with json, keeps
-with open(file_path, 'r', encoding='utf-8') as file:
+# 1. Load the data
+# We open the file once and parse it directly into a list of dictionaries.
+with open(FILE_PATH, 'r', encoding='utf-8') as file:
     students = json.load(file)
 
-print(content)
-print(f'Content Type: {type(content)}')
+print(f"Successfully loaded {len(students)} records from {FILE_PATH}")
 
-print(content)
-print(f'\n\nStudents Type: {type(students)}')
+# 2. Inspect the structure
+if students:
+    print(f"Keys in first record: {list(students[0].keys())}")
+else:
+    print("Warning: The JSON file appeared to be empty.")
 
-print(f'\n List the Keys ONLY\n {students[0].keys()}\n\n')
+# 3. Extract data into respective lists
+# We use list comprehensions here. This remains procedural (top-down execution)
+# but is much cleaner than manual .append() loops.
+student_ids = [student["id"] for student in students]
+student_documents = [student["document"] for student in students]
+student_metadata = [student["metadata"] for student in students]
 
-# List Comprehension
-# print( [student["id"] for student in students])
-# print( [student["document"] for student in students])
-# print( [student["metadata"] for student in students])
-
-# manipulate the file content into respective
-student_id, student_document, student_metadata = [], [], []
-for item in students:
-    student_id.append(item["id"])
-    student_document.append(item["document"])
-    student_metadata.append(item["metadata"])
-
-print(student_id)
-print(student_document)
-print(student_metadata)
-# for key, values in enumerate(students):
-#     print(f'\n\nKey: {key}')    
-
-
-''' # ---> Func
-    laod_pdf
-        Inputs:
-            file path: str
-        Output:
-            returns str
-    extract_text_and_metadata
-            Inputs:
-                text: str
-            Output:
-                returns list
-        
-'''
+# 4. Display the results
+print("\n--- Extracted Data ---")
+print(f"IDs: {student_ids}")
+print(f"Documents (first 2): {student_documents[:2]}")
+print(f"Metadata: {student_metadata}")
