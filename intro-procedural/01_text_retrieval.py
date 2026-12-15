@@ -1,30 +1,39 @@
 import json
 
-# Configuration
-FILE_PATH = './data/students.json'
+# --- Configuration ---
+FILE_PATH = 'data/students.json'
 
-# 1. Load the data
-# We open the file once and parse it directly into a list of dictionaries.
+# --- Data Loading ---
+# Open the file once and parse the JSON content.
+# This is the first step in the procedural flow.
 with open(FILE_PATH, 'r', encoding='utf-8') as file:
     students = json.load(file)
 
-print(f"Successfully loaded {len(students)} records from {FILE_PATH}")
+print(f'Successfully loaded {len(students)} records from {FILE_PATH}')
 
-# 2. Inspect the structure
+# --- Data Inspection ---
+# Quickly verify the keys of the first record for debugging/validation.
 if students:
-    print(f"Keys in first record: {list(students[0].keys())}")
+    print(f'Keys available in record: {list(students[0].keys())}')
 else:
-    print("Warning: The JSON file appeared to be empty.")
+    print('Warning: The data source is empty.')
 
-# 3. Extract data into respective lists
-# We use list comprehensions here. This remains procedural (top-down execution)
-# but is much cleaner than manual .append() loops.
-student_ids = [student["id"] for student in students]
-student_documents = [student["document"] for student in students]
-student_metadata = [student["metadata"] for student in students]
+# --- Data Extraction ---
+# We use list comprehensions to extract specific fields into their own lists.
+# This maintains a linear top-to-bottom flow while keeping the code concise.
+student_ids = [s['id'] for s in students]
+student_documents = [s['document'] for s in students]
+student_metadata = [s['metadata'] for s in students]
 
-# 4. Display the results
-print("\n--- Extracted Data ---")
-print(f"IDs: {student_ids}")
-print(f"Documents (first 2): {student_documents[:2]}")
-print(f"Metadata: {student_metadata}")
+# --- Results Output ---
+# Display the extracted lists to the console.
+print('\n' + '='*30)
+print('EXTRACTED DATA SUMMARY')
+print('='*30)
+print(f'IDs: {student_ids}')
+print(f'Documents (first 2): {student_documents[:2]}')
+print(f'Metadata: {student_metadata}')
+print('='*30)
+
+# Note: This script follows a procedural pattern. 
+# In the next procedural step, we will handle PDF data retrieval.
