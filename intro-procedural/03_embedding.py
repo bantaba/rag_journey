@@ -3,63 +3,63 @@ from pathlib import Path
 from PyPDF2 import PdfReader
 from langchain_ollama import OllamaEmbeddings
 
+# --- Configuration ---
+JSON_FILE_PATH = './data/students.json'
+PDF_FILE_PATH = './data/test_data.pdf'
 
-file_path = './data/students.json'
-pdf_path = "./data/azure_architecture.pdf"
-pdf_path2 = "./data/test_data.pdf"
-
-model: dict[str, str] = {
-    "nomic_text" : "nomic-embed-text",
-    "open_ai_ada": "text-embedding-ada-002",
-    "all_minilm": "all-minilm"
+# Model Configuration
+MODELS = {
+    'nomic_text': 'nomic-embed-text',
+    'open_ai_ada': 'text-embedding-ada-002',
+    'all_minilm': 'all-minilm'
 }
 
-# Create embedding fcn
-ollama_ef = OllamaEmbeddings(model=model["all_minilm"])
+# --- Initialization ---
+# Initialize the embedding model
+embedding_model = OllamaEmbeddings(model=MODELS['all_minilm'])
 
-# Load the files
-with open(file_path, 'r') as file:
-    content = json.load(file)
+# --- 1. Process JSON Data ---
+# Load JSON and extract document text for embedding
+with open(JSON_FILE_PATH, 'r', encoding='utf-8') as file:
+    json_content = json.load(file)
 
-data = content[0].keys()
-print(f'\n\n Print Keys: {list(data)}\n\n')
+# We extract the 'document' field from each student record
+json_documents = [student['document'] for student in json_content]
+print(f'Extracted {len(json_documents)} documents from JSON.')
 
-# Extract id, document, metadata key in the content
-students_doc = [student["document"] for student in content]
-student_metadata = [student["metadata"] for student in content]
-student_id = [student["id"] for student in content]
-print(f'\n Students Type: {type(students_doc)}\n')
-
-# PDF File
-with open(pdf_path2, 'rb') as pdf:
-    reader = PdfReader(pdf)
+# --- 2. Process PDF Data ---
+# Load PDF and extract text from every page
+pdf_pages = []
+with open(PDF_FILE_PATH, 'rb') as pdf_file:
+    reader = PdfReader(pdf_file)
     meta = reader.metadata
-    pages = []
-    for page_num, page in enumerate(reader.pages):
-        pages.append(page.extract_text())
-        # print(f'Page #: {page_num}')
-        # print(page.extract_text())
 
-    #     pages.append(
-    #         {
-    #             "text": page.extract_text(),
-    #             "metadata": {
-    #                 "source": Path(pdf_path2).name,
-    #                 "page": page_num
-    #                 "Author": meta.get("Author")
-    #             }
-    #         }
-    #     )
+    for i, page in enumerate(reader.pages):
+        text = page.extract_text()
+        if text:
+            pdf_pages.append(text)
 
-# Embed entire doc/file
-# print(f'File Type: {type(students_doc)}')
-# print(f'PDF type: {type(pages)}')
-# file_vector = ollama_ef.embed_documents(students_doc)  
-# pdf_vector = ollama_ef.embed_documents(pages)
+print(f'Extracted {len(pdf_pages)} pages from PDF.')
+print(f'PDF Metadata: {meta}')
 
-# # Print Embedding types
-# print(f'Student File Type: {type(file_vector)}')
-# print(f'PDF Vector Type: {type(pdf_vector)}')
-# print(f'Vector Dimension Length: Students = {len(file_vector[0])}; PDF = {len(pdf_vector[0])}')
+# --- 3. Generate Embeddings ---
+# Combine all text data into a single list for embedding
+all_documents = json_documents + pdf_pages
 
-print(meta)
+print(f'Generating embeddings for {len(all_documents)} total documents...')
+all_embeddings = embedding_model.embed_documents(all_documents)
+
+# --- 4. Display Results ---
+# Print the results and the dimensions of the resulting vectors
+print('\\n' + '='*40)
+print('EMBEDDING RESULTS')
+print('='*40)
+print(f'Total Documents: {len(all_documents)}')
+if all_embeddings:
+    print(f'Vector Dimension: {len(all_embeddings[0])}')
+    print(f'Sample Embedding (first 5 dims): {all_embeddings[0][:5]}')
+print('='*40)
+
+# Note: This script follows a procedural pattern.
+# In the next step (04_store_embedding.py), we will transition
+# towards storing these embeddings in a vector database.
