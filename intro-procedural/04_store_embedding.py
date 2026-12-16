@@ -1,120 +1,150 @@
-import chromadb
-import os
-import json
-from pathlib import Path
-from PyPDF2 import PdfReader
-from langchain_ollama import OllamaEmbeddings
-from dotenv import load_dotenv
+"""
+Module for storing and retrieving embeddings for student data and PDF documents.
 
+This script performs a procedural sequence of tasks:
+1. Setup the ChromaDB environment and embedding models.
+2. Load and vectorize student data from JSON.
+3. Load and vectorize PDF data.
+4. Verify storage and retrieval through sample queries.
+"""
+
+import json
+import os
+from pathlib import Path
+from typing import List, Dict, Tuple
+
+import chromadb
+from dotenv import load_dotenv
+from langchain_ollama import OllamaEmbeddings
+from PyPDF2 import PdfReader
+
+# --- Configuration ---
 load_dotenv()
 
-api_key = os.getenv('OPENAI_KEY_OLLAMA')
-base_url = os.getenv('BASE_URL')
+# Paths
+FILE_PATH = Path('./data/students.json')
+PDF_PATH = Path('./data/test_data.pdf')
+CHROMA_DB_DIR = './Chroma_db'
 
-file_path = './data/students.json'
-pdf_path = "./data/test_data.pdf"
-
-test_file_path = Path(file_path)
-test_pdf_path = Path(pdf_path)
-base = Path(r'./staged/rules.md')
-
-model: dict[str, str] = {
-    "nomic_text" : "nomic-embed-text",
-    "open_ai_ada": "text-embedding-ada-002",
-    "all_minilm": "all-minilm"
+# Model Configuration
+MODEL_CONFIG: Dict[str, str] = {
+    'nomic_text': 'nomic-embed-text',
+    'open_ai_ada': 'text-embedding-ada-002',
+    'all_minilm': 'all-minilm'
 }
 
-# Create the Chroma DB
-client = chromadb.PersistentClient("./Chroma_db")
+# --- Step 1: Initialize Database and Embedding Model ---
 
-# Create table in the DB
-student_collection = client.get_or_create_collection("Students")
-pdf_collection = client.get_or_create_collection("TestPdf")
+# Initialize the ChromaDB persistent client
+client = chromadb.PersistentClient(CHROMA_DB_DIR)
+
+# Create or retrieve collections
+student_collection = client.get_or_create_collection('Students')
+pdf_collection = client.get_or_create_collection('TestPdf')
+
+# Initialize the embedding model
+embedding_model = OllamaEmbeddings(model=MODEL_CONFIG['all_minilm'])
+
+print("Step 1: Initialization complete.")
 
 
-# Create embedding fcn
-ollama_ef = OllamaEmbeddings(model=model["all_minilm"])
+# --- Step 2: Process Student Data ---
 
-if test_file_path.exists():
-    # load file as json
-    with open(file_path, 'r') as file:
+print("\nStep 2: Processing student data...")
+
+if FILE_PATH.exists():
+    with open(FILE_PATH, 'r') as file:
         students = json.load(file)
 
-    # Retrieve content and seperate out into id, document, metadata # content[0].keys()
-    student_id, student_document, student_metadata = [], [], []
+    student_ids = []
+    student_documents = []
+    student_metadatas = []
+
     for item in students:
-        student_id.append(item["id"])
-        student_document.append(item["document"])
-        student_metadata.append(item["metadata"])
+        student_ids.append(item['id'])
+        student_documents.append(item['document'])
+        student_metadatas.append(item['metadata'])
+
+    # Generate embeddings
+    student_embeddings = embedding_model.embed_documents(student_documents)
+
+    # Store in ChromaDB
+    student_collection.add(
+        ids=student_ids,
+        documents=student_documents,
+        metadatas=student_metadatas,
+        embeddings=student_embeddings
+    )
+    print(f"Successfully stored {len(student_ids)} student records.")
 else:
-    print('NOT FOUND')
+    print(f"Warning: Student file not found at {FILE_PATH}")
 
 
-# load pdf
-pages: list[str] = []
-pdf_meta: list[str] = []
-page_num: list[str] = []
+# --- Step 3: Process PDF Data ---
 
-if test_pdf_path.exists():
-    with open(pdf_path, 'rb') as file:
-        meta = PdfReader(file).metadata
+print("\nStep 3: Processing PDF data...")
+
+if PDF_PATH.exists():
+    with open(PDF_PATH, 'rb') as file:
         reader = PdfReader(file)
-        for item, page in enumerate(reader.pages, start=1):
-            page_num.append(str(item))
-            pages.append(page.extract_text())
-            pdf_meta.append(
-                {
-                    "Author": meta.get("/Author"),
-                    "Source": Path(pdf_path).name,
-                    "Page": item,
-                    "Creator": meta.get("/Creator"),
-                    "Producer": meta.get("/Producer")
-                }
-            )
+        meta = reader.metadata
+
+        page_numbers = []
+        pages_content = []
+        pdf_metadatas = []
+
+        for i, page in enumerate(reader.pages, start=1):
+            page_numbers.append(str(i))
+            pages_content.append(page.extract_text())
+            pdf_metadatas.append({
+                'Author': meta.get('/Author'),
+                'Source': PDF_PATH.name,
+                'Page': i,
+                'Creator': meta.get('/Creator'),
+                'Producer': meta.get('/Producer')
+            })
+
+    # Generate embeddings
+    pdf_embeddings = embedding_model.embed_documents(pages_content)
+
+    # Store in ChromaDB
+    pdf_collection.add(
+        ids=page_numbers,
+        documents=pages_content,
+        metadatas=pdf_metadatas,
+        embeddings=pdf_embeddings
+    )
+    print(f"Successfully stored {len(page_numbers)} PDF pages.")
 else:
-    print('NOT FOUND')
-
-# vectorize data
-students_embedding = ollama_ef.embed_documents(student_document)
-pdf_embedding = ollama_ef.embed_documents(pages)
-
-# Add items to respective collection
-student_collection.add(
-    ids= student_id,
-    documents= student_document,
-    metadatas= student_metadata,
-    embeddings=students_embedding
-)
-
-pdf_collection.add(
-    ids= page_num,
-    documents=pages,
-    metadatas=pdf_meta,
-    embeddings=pdf_embedding
-)
+    print(f"Warning: PDF file not found at {PDF_PATH}")
 
 
-# Retrieve Embedding with filters and 
+# --- Step 4: Verification ---
 
+print("\nStep 4: Verifying data retrieval...")
+
+# Verify PDF collection retrieval
 pdf_query = pdf_collection.get(
-    ids=["4", "13", "27", "54"],
-    include=["metadatas", "documents", "embeddings"],
+    ids=['4', '13', '27', '54'],
+    include=['metadatas', 'documents', 'embeddings'],
     limit=3
 )
+print(f"PDF Query Result: {pdf_query}")
+print(f"Keys in PDF Query: {pdf_query.keys()}")
 
-print(pdf_query)
-print(f'\n\n Keys: {pdf_query.keys()}')
+# Verify specific student records
+print(f"\nGet Specific Students (IDs 3, 5):")
+print(student_collection.get(ids=['3', '5']))
 
-print(f'\n\n Get Specific Students: \n ')
-print(student_collection.get(ids=["3","5"]))
-
-# Querying
-
-query = "who studies Science"
+# Verify filtered search
+print("\nQuerying with filters:")
+query_text = 'who studies Science'
+# Using 'Sport Science' to match original script's filtering logic
 student_query = student_collection.query(
-    query_texts=[query],
+    query_texts=[query_text],
     n_results=2,
-    where= { "major": "Sport Science"}
+    where={'major': 'Sport Science'}
 )
-print('\n\n ----')
-print(student_query["documents"])
+print(f"Query Results Documents: {student_query['documents']}")
+
+print("\nProcedural flow completed successfully.")
